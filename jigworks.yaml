@@ -1,0 +1,125 @@
+# The Jigworks demo: one push, every board family on the reference bench.
+#
+#   Zephyr    nRF52840 DK (two: a pulled one has a sibling), nRF5340 DK, ESP32-C3, FRDM-MCXA153
+#   ESP-IDF   ESP32-C3: a smoke test and the Unity tests
+#   Yocto     FRDM-IMX93: ptest, and pytest over dut.shell
+#
+# The hardware tests are pytest (tests/*/test_*.py). GitHub Actions hands the commit to the
+# coordinator (.github/workflows/hil.yml); the coordinator builds and tests it.
+schema_version: "1"
+name: jigworks-demo
+
+defaults:
+  toolchain: "zephyr-sdk@1.0.1"
+  timeout: 10m
+
+builds:
+  - id: hil                       # the HIL demo app: a shell, a checksum, a GPIO loopback
+    source: zephyr/hil
+    targets: [nrf52840dk/nrf52840, nrf5340dk/nrf5340/cpuapp, esp32c3_devkitc/esp32c3]
+    artifacts: [zephyr/zephyr.elf, zephyr/zephyr.hex, zephyr/zephyr.bin, zephyr/zephyr.map]
+
+  - id: ticker                    # FRDM-MCXA153: flashed with pyOCD through its MCU-Link
+    source: zephyr/ticker
+    targets: [frdm_mcxa153]
+
+  - id: idf
+    system: esp-idf
+    source: esp-idf
+    targets: [esp32c3]
+
+  - id: idf-unit
+    system: esp-idf
+    source: esp-idf/test
+    targets: [esp32c3]
+
+  - id: frdm                      # core-image-minimal for the FRDM-IMX93 (NXP's BSP, via kas)
+    system: yocto
+    kas: yocto/kas/frdm-imx93.yml
+    machine: imx93-11x11-lpddr4x-frdm
+
+tests:
+  - id: smoke
+    build: hil
+    runner: pytest
+    entry: tests/zephyr/test_smoke.py
+    owner: firmware-team
+    severity: critical
+    timeout: 3m
+    variants:
+      hw: { provider: lab, requires: { board: [nrf52840dk, nrf5340dk, esp32c3_devkitc] } }
+
+  - id: stability                 # ~20 s of pings: the demo pulls an nRF52840's power during it
+    build: hil
+    runner: pytest
+    entry: tests/zephyr/test_stability.py
+    timeout: 3m
+    variants:
+      hw: { provider: lab, requires: { board: nrf52840dk } }
+
+  - id: tick
+    build: ticker
+    runner: pytest
+    entry: tests/ticker/test_tick.py
+    variants:
+      hw: { provider: lab, requires: { board: frdm_mcxa153 } }
+
+  - id: idf-smoke
+    build: idf
+    runner: pytest
+    entry: tests/esp-idf/test_smoke.py
+    variants:
+      hw: { provider: lab }
+
+  - id: idf-unit
+    build: idf-unit
+    runner: pytest
+    entry: tests/esp-idf/test_unit.py
+    variants:
+      hw: { provider: lab }
+
+  - id: ptest
+    build: frdm
+    runner: ptest
+    packages: [zlib, lzo, bzip2]
+    timeout: 30m
+    share_lease: true
+    variants:
+      hw: { provider: lab }
+
+  - id: linux                     # pytest on the running Linux, over dut.shell
+    build: frdm
+    runner: pytest
+    entry: tests/linux/test_shell.py
+    timeout: 20m
+    share_lease: true
+    variants:
+      hw: { provider: lab }
+
+  - id: link                      # flaky on purpose: fails about half the time
+    build: hil
+    runner: pytest
+    entry: tests/flaky/test_link.py
+    timeout: 3m
+    variants:
+      hw: { provider: lab, requires: { board: esp32c3_devkitc } }
+
+known_issues:
+  - test: link
+    issue: https://github.com/jigworks-dev/jigworks-demo/issues/1
+    owner: jberi
+    expires: 2027-03-01           # muted until then: recorded and shown flaky, the gate stays green
+    match: "link never came up"
+
+gates:
+  - id: rom-growth
+    measurement: build.rom_bytes
+    targets: [nrf52840dk/nrf52840, esp32c3_devkitc/esp32c3]
+    rule: "delta_pct <= 1.0"
+  - id: must-pass
+    tests: [smoke, stability, tick, idf-smoke, idf-unit, ptest, linux, link]
+    rule: passed
+
+events:
+  submit: {}                      # GitHub Actions (jigworks submit): every test
+  manual: {}

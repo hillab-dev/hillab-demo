@@ -1,0 +1,33 @@
+# Hardware in the loop: hand the commit to the Jigworks coordinator, which builds it and tests
+# it on the bench, and fail this job if its gate fails.
+#
+# Repository settings (Settings > Secrets and variables > Actions):
+#   JIGWORKS_URL    a variable: the coordinator's public address
+#   JIGWORKS_TOKEN  a secret: `jigworks token create gh-demo -s submit -s read --project jigworks-demo`
+name: hil
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: hil-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  hil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Until the next release reaches PyPI: Jigworks at a pinned commit of its repository.
+      - run: pip install "jigworks @ git+https://github.com/jigworks-dev/jigworks@e70bdb9c7f34ca2f682b4fd156247dfeb42a0edd"
+      # The coordinator fetches the commit itself (GITHUB_REPOSITORY, GITHUB_SHA): no checkout.
+      # Exit code: 0 passed, 1 failed, 2 broken, 3 timed out.
+      - run: jigworks submit --timeout 75m
+        env:
+          JIGWORKS_URL: ${{ vars.JIGWORKS_URL }}
+          JIGWORKS_TOKEN: ${{ secrets.JIGWORKS_TOKEN }}
