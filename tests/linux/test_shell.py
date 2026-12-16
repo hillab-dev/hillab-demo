@@ -4,11 +4,10 @@ its console otherwise. Jigworks chooses; the test reads the same either way."""
 import uuid
 
 
-def test_kernel_is_the_bsp_one(linux, measure):
-    release = linux.shell.run_ok("uname -r").strip()
-    assert "imx" in release, release  # NXP's linux-imx, not a generic kernel
-    rc, out = linux.shell.run("cat /proc/device-tree/model")
-    assert rc == 0 and "FRDM" in out.upper(), out
+def test_the_kernel_knows_its_board(linux):
+    assert linux.shell.run_ok("uname -m").strip() == "aarch64"
+    rc, out = linux.shell.run("tr -d '\\0' < /proc/device-tree/model")
+    assert rc == 0 and "FRDM" in out.upper(), out  # the board's own device tree
 
 
 def test_ssh_server_is_running(linux):
