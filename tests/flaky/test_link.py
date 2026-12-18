@@ -8,9 +8,9 @@ import pytest
 
 
 @pytest.fixture(scope="module")
-def booted(dut, jigworks):
+def booted(dut, hillab):
     dut.power.cycle()
-    dut.flash(jigworks.artifact)
+    dut.flash(hillab.artifact)
     dut.console.expect("app ready", timeout="10s")
     yield dut
     dut.power.off()

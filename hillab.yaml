@@ -1,4 +1,4 @@
-# The Jigworks demo: one push, every board family on the reference bench.
+# The HIL Lab demo: one push, every board family on the reference bench.
 #
 #   Zephyr    nRF52840 DK (two: a pulled one has a sibling), nRF5340 DK, ESP32-C3, FRDM-MCXA153
 #   ESP-IDF   ESP32-C3: a smoke test and the Unity tests
@@ -7,7 +7,7 @@
 # The hardware tests are pytest (tests/*/test_*.py). GitHub Actions hands the commit to the
 # coordinator (.github/workflows/hil.yml); the coordinator builds and tests it.
 schema_version: "1"
-name: jigworks-demo
+name: hillab-demo
 
 defaults:
   toolchain: "zephyr-sdk@1.0.1"
@@ -106,7 +106,7 @@ tests:
 
 known_issues:
   - test: link
-    issue: https://github.com/jigworks-dev/jigworks-demo/issues/1
+    issue: https://github.com/hillab-dev/hillab-demo/issues/1
     owner: jberi
     expires: 2027-03-01           # muted until then: recorded and shown flaky, the gate stays green
     match: "link never came up"
@@ -121,5 +121,5 @@ gates:
     rule: passed
 
 events:
-  submit: {}                      # GitHub Actions (jigworks submit): every test
+  submit: {}                      # GitHub Actions (hillab submit): every test
   manual: {}

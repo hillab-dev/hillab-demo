@@ -5,8 +5,8 @@ import pytest
 
 
 @pytest.fixture(scope="module")
-def linux(dut, jigworks, measure):
-    dut.flash(jigworks.artifact)  # the recovery driver writes the eMMC
+def linux(dut, hillab, measure):
+    dut.flash(hillab.artifact)  # the recovery driver writes the eMMC
     measure("boot_to_shell", dut.boot_to_shell(), "s", max=120)
     yield dut
     dut.power.off()

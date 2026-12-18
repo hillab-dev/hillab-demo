@@ -1,5 +1,5 @@
 """The running system, checked over dut.shell: SSH to the board when its station has a link,
-its console otherwise. Jigworks chooses; the test reads the same either way."""
+its console otherwise. HIL Lab chooses; the test reads the same either way."""
 
 import uuid
 
@@ -19,9 +19,9 @@ def test_a_file_survives_the_round_trip(linux, tmp_path):
     token = uuid.uuid4().hex
     local = tmp_path / "note.txt"
     local.write_text(token + "\n")
-    linux.shell.put(local, "/tmp/jigworks-note.txt")
-    assert linux.shell.get("/tmp/jigworks-note.txt").decode().strip() == token
-    rc, _ = linux.shell.run("sync && rm /tmp/jigworks-note.txt")
+    linux.shell.put(local, "/tmp/hillab-note.txt")
+    assert linux.shell.get("/tmp/hillab-note.txt").decode().strip() == token
+    rc, _ = linux.shell.run("sync && rm /tmp/hillab-note.txt")
     assert rc == 0
 
 

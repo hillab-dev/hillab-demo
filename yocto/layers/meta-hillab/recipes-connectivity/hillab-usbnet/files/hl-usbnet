@@ -1,17 +1,17 @@
 #!/bin/sh
-# Jigworks (decision 0012): a USB network link to the bench host on the board's USB device port.
+# HIL Lab (decision 0012): a USB network link to the bench host on the board's USB device port.
 #
 # The port's role is set by hand: on boards whose USB-C controller doesn't answer (the FRDM-IMX93
-# on the Jigworks bench) nothing else would make it a device. One CDC NCM function with fixed MAC
+# on the HIL Lab bench) nothing else would make it a device. One CDC NCM function with fixed MAC
 # addresses, so the bench host reaches the board at a known IPv6 link-local address
 # (fe80::4a:57ff:fe00:2 here; no DHCP, no route) on the interface it names after the USB port.
 #
-#   jw-usbnet start | stop
+#   hl-usbnet start | stop
 set -e
-G=/sys/kernel/config/usb_gadget/jigworks
+G=/sys/kernel/config/usb_gadget/hillab
 HOST_MAC=02:4a:57:00:00:01  # the bench host's end
 DEV_MAC=02:4a:57:00:00:02   # the board's end
-UDC=${JW_USBNET_UDC:-}
+UDC=${HL_USBNET_UDC:-}
 
 udc() {
     [ -n "$UDC" ] && { echo "$UDC"; return; }
@@ -21,7 +21,7 @@ udc() {
 start() {
     [ -d /sys/kernel/config/usb_gadget ] || mount -t configfs none /sys/kernel/config
     u=$(udc)
-    [ -n "$u" ] || { echo "jw-usbnet: no USB device controller" >&2; exit 1; }
+    [ -n "$u" ] || { echo "hl-usbnet: no USB device controller" >&2; exit 1; }
     # through "none": on the FRDM (6.18.54) writing "device" alone left the port unseen by the
     # host; the transition is what starts the device controller
     role=/sys/class/usb_role/$u-role-switch/role
@@ -35,7 +35,7 @@ start() {
     mkdir -p "$G/strings/0x409" "$G/configs/c.1/strings/0x409" "$G/functions/ncm.usb0"
     echo 0x1d6b > "$G/idVendor"   # Linux Foundation
     echo 0x0104 > "$G/idProduct"  # Multifunction Composite Gadget
-    echo "Jigworks" > "$G/strings/0x409/manufacturer"
+    echo "HIL Lab" > "$G/strings/0x409/manufacturer"
     echo "$(cat /etc/hostname 2>/dev/null || echo board) usbnet" > "$G/strings/0x409/product"
     echo "$HOST_MAC" > "$G/functions/ncm.usb0/host_addr"
     echo "$DEV_MAC" > "$G/functions/ncm.usb0/dev_addr"
@@ -44,7 +44,7 @@ start() {
     echo "$u" > "$G/UDC"
     ifname=$(cat "$G/functions/ncm.usb0/ifname")
     ip link set "$ifname" up
-    echo "jw-usbnet: $ifname up on $u"
+    echo "hl-usbnet: $ifname up on $u"
 }
 
 stop() {
@@ -58,5 +58,5 @@ stop() {
 case "$1" in
     start) start ;;
     stop) stop ;;
-    *) echo "usage: jw-usbnet start|stop" >&2; exit 2 ;;
+    *) echo "usage: hl-usbnet start|stop" >&2; exit 2 ;;
 esac

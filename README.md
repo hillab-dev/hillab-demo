@@ -1,6 +1,6 @@
-# Jigworks demo
+# HIL Lab demo
 
-One push, every board family on the [Jigworks](https://github.com/jigworks-dev/jigworks)
+One push, every board family on the [HIL Lab](https://github.com/hillab-dev/hillab)
 reference bench. GitHub Actions hands the commit to the coordinator; the coordinator builds it
 and runs its tests on real boards, then the job passes or fails on the result.
 
@@ -14,7 +14,7 @@ and runs its tests on real boards, then the job passes or fails on the result.
 `link` fails about half the time on purpose. The plan mutes it (`known_issues:`): its failures
 are recorded and the run shows it as flaky, but the gate stays green until the mute expires.
 
-The tests are pytest, in `tests/`. Jigworks provides the board (`dut`), measurements, the
-console and the shell as fixtures; see [Writing tests](https://jigworks-dev.github.io/jigworks/writing-tests/).
+The tests are pytest, in `tests/`. HIL Lab provides the board (`dut`), measurements, the
+console and the shell as fixtures; see [Writing tests](https://hillab.run/writing-tests/).
 
-The plan is `jigworks.yaml`; the workflow is `.github/workflows/hil.yml`.
+The plan is `hillab.yaml`; the workflow is `.github/workflows/hil.yml`.

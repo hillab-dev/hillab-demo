@@ -1,4 +1,4 @@
-SUMMARY = "Init for the Jigworks recovery Linux"
+SUMMARY = "Init for the HIL Lab recovery Linux"
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
 
@@ -10,4 +10,4 @@ do_install() {
 }
 
 FILES:${PN} = "/init"
-RDEPENDS:${PN} = "busybox dropbear jigworks-usbnet"
+RDEPENDS:${PN} = "busybox dropbear hillab-usbnet"
