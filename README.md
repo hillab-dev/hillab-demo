@@ -7,6 +7,7 @@ and runs its tests on real boards, then the job passes or fails on the result.
 | Board | Built with | Tests |
 | --- | --- | --- |
 | nRF52840 DK (two), nRF5340 DK, ESP32-C3 | Zephyr | `smoke`; `stability` on the nRF52840s |
+| nRF54L15 DK, ESP32-C6 (one of each on a Windows bench host) | Zephyr | `smoke` |
 | FRDM-MCXA153 | Zephyr, flashed with pyOCD | `tick` |
 | ESP32-C3 | ESP-IDF | `idf-smoke`, `idf-unit` (Unity) |
 | FRDM-IMX93 | Yocto (NXP's BSP, via kas) | `ptest`; `linux`, pytest over `dut.shell` |
