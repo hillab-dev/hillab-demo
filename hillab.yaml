@@ -16,7 +16,8 @@ defaults:
 builds:
   - id: hil                       # the HIL demo app: a shell, a checksum, a GPIO loopback
     source: zephyr/hil
-    targets: [nrf52840dk/nrf52840, nrf5340dk/nrf5340/cpuapp, esp32c3_devkitc/esp32c3]
+    targets: [nrf52840dk/nrf52840, nrf5340dk/nrf5340/cpuapp, esp32c3_devkitc/esp32c3,
+              nrf54l15dk/nrf54l15/cpuapp, esp32c6_devkitc/esp32c6/hpcore]
     artifacts: [zephyr/zephyr.elf, zephyr/zephyr.hex, zephyr/zephyr.bin, zephyr/zephyr.map]
 
   - id: ticker                    # FRDM-MCXA153: flashed with pyOCD through its MCU-Link
@@ -47,7 +48,8 @@ tests:
     severity: critical
     timeout: 3m
     variants:
-      hw: { provider: lab, requires: { board: [nrf52840dk, nrf5340dk, esp32c3_devkitc] } }
+      # nrf54l15dk and esp32c6_devkitc: one of each on a Windows bench host, a sibling on Linux
+      hw: { provider: lab, requires: { board: [nrf52840dk, nrf5340dk, esp32c3_devkitc, nrf54l15dk, esp32c6_devkitc] } }
 
   - id: stability                 # ~20 s of pings: the demo pulls an nRF52840's power during it
     build: hil
