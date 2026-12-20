@@ -20,6 +20,12 @@ builds:
               nrf54l15dk/nrf54l15/cpuapp, esp32c6_devkitc/esp32c6/hpcore]
     artifacts: [zephyr/zephyr.elf, zephyr/zephyr.hex, zephyr/zephyr.bin, zephyr/zephyr.map]
 
+  - id: hil-rtt                   # the same app with its console and shell on RTT (rtt.conf)
+    source: zephyr/hil
+    targets: [nrf52840dk/nrf52840]
+    extra_args: ["-DEXTRA_CONF_FILE=rtt.conf"]
+    artifacts: [zephyr/zephyr.elf, zephyr/zephyr.hex, zephyr/zephyr.map]
+
   - id: ticker                    # FRDM-MCXA153: flashed with pyOCD through its MCU-Link
     source: zephyr/ticker
     targets: [frdm_mcxa153]
@@ -49,7 +55,15 @@ tests:
     timeout: 3m
     variants:
       # nrf54l15dk and esp32c6_devkitc: one of each on a Windows bench host, a sibling on Linux
-      hw: { provider: lab, requires: { board: [nrf52840dk, nrf5340dk, esp32c3_devkitc, nrf54l15dk, esp32c6_devkitc] } }
+      hw: { provider: lab, requires: { board: [nrf52840dk, nrf5340dk, esp32c3_devkitc, nrf54l15dk, esp32c6_devkitc], console: serial } }
+
+  - id: smoke-rtt                 # the smoke test over RTT: expect and send through the probe
+    build: hil-rtt
+    runner: pytest
+    entry: tests/zephyr/test_smoke.py
+    timeout: 3m
+    variants:
+      hw: { provider: lab, requires: { board: nrf52840dk, console: rtt } }
 
   - id: stability                 # ~20 s of pings: the demo pulls an nRF52840's power during it
     build: hil
@@ -57,7 +71,7 @@ tests:
     entry: tests/zephyr/test_stability.py
     timeout: 3m
     variants:
-      hw: { provider: lab, requires: { board: nrf52840dk } }
+      hw: { provider: lab, requires: { board: nrf52840dk, console: serial } }
 
   - id: tick
     build: ticker
