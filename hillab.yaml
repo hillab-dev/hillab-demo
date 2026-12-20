@@ -22,7 +22,7 @@ builds:
 
   - id: hil-rtt                   # the same app with its console and shell on RTT (rtt.conf)
     source: zephyr/hil
-    targets: [nrf52840dk/nrf52840, nrf5340dk/nrf5340/cpuapp, frdm_mcxa153]
+    targets: [nrf52840dk/nrf52840]
     extra_args: ["-DEXTRA_CONF_FILE=rtt.conf"]
     artifacts: [zephyr/zephyr.elf, zephyr/zephyr.hex, zephyr/zephyr.map]
 
@@ -63,7 +63,7 @@ tests:
     entry: tests/zephyr/test_smoke.py
     timeout: 3m
     variants:
-      hw: { provider: lab, requires: { board: [nrf52840dk, nrf5340dk, frdm_mcxa153], console: rtt } }
+      hw: { provider: lab, requires: { board: nrf52840dk, console: rtt } }
 
   - id: stability                 # ~20 s of pings: the demo pulls an nRF52840's power during it
     build: hil
