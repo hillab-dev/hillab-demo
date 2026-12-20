@@ -78,7 +78,7 @@ tests:
     runner: pytest
     entry: tests/ticker/test_tick.py
     variants:
-      hw: { provider: lab, requires: { board: frdm_mcxa153 } }
+      hw: { provider: lab, requires: { board: frdm_mcxa153, console: serial } }   # ticker prints on the UART
 
   - id: idf-smoke
     build: idf
