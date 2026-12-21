@@ -60,4 +60,3 @@ jobs:
       # judges the run's gate (muted failures count neither way); exits 1 if a test failed, 3 if a
       # job broke
       - run: hil import junit --close --plan ci --run-key "$RUN_KEY"
-          --known-issues ci-tests/known-issues.yaml
