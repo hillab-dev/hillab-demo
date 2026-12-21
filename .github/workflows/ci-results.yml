@@ -38,9 +38,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pytest "$HILLAB"
+      # Failing tests don't fail this job: the close job's gate decides, muted failures left
+      # out. Exit 1 is "tests failed"; anything higher (no tests collected, a usage error) fails.
       - run: >-
           pytest ci-tests --junitxml=results/junit.xml
           -o junit_suite_name=checksum -o junit_logging=all
+          || test $? -eq 1
       # import whether the tests passed or failed (hil is an alias for hillab)
       - if: always()
         run: >-
