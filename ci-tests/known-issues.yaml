@@ -1,0 +1,9 @@
+# Known failures in the CI tests, muted until they expire: a matching failure is still recorded,
+# but the run's gate counts it neither way. `hil import junit --known-issues` sends this list
+# with each job's results.
+known_issues:
+  - test: "checksum::*test_link_to_gateway"   # the suite, then the case (a glob)
+    issue: demo-flaky-gateway                 # where it's tracked: a link or an id
+    owner: demo
+    expires: 2027-03-15                       # at most 90 days ahead; renew it if need be
+    match: "gateway didn't answer"

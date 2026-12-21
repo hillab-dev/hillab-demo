@@ -1,0 +1,65 @@
+# Tests that run in this CI, with their results kept by HIL Lab: each job of the matrix runs
+# pytest on its own runner and imports the JUnit file into one run on the coordinator, and the
+# last job closes the run. The coordinator then has the history, flaky tests, case pages and
+# charts for them, beside the hardware runs from hil.yml. See "Bring results from your CI" in
+# the HIL Lab docs.
+#
+# Uses the same HILLAB_URL variable and HILLAB_TOKEN secret as hil.yml.
+name: ci-results
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  # `hil import junit` is newer than the release on PyPI
+  HILLAB: "hillab @ git+https://github.com/hillab-dev/hillab@51256452bf4fa76433fac7e189c4c5ba94d312f6"
+  # one key for every job of this workflow run; a re-run gets a new run on the coordinator
+  RUN_KEY: ${{ github.repository }}-${{ github.run_id }}-${{ github.run_attempt }}
+  HILLAB_URL: ${{ vars.HILLAB_URL }}
+  HILLAB_TOKEN: ${{ secrets.HILLAB_TOKEN }}
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: linux-x64, os: ubuntu-latest }
+          - { target: linux-arm64, os: ubuntu-24.04-arm }
+          - { target: macos-arm64, os: macos-latest }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest "$HILLAB"
+      # Failing tests don't fail this job: the close job's gate decides, muted failures left
+      # out. Exit 1 is "tests failed"; anything higher (no tests collected, a usage error) fails.
+      - run: >-
+          pytest ci-tests --junitxml=results/junit.xml
+          -o junit_suite_name=checksum -o junit_logging=all
+          || test $? -eq 1
+      # import whether the tests passed or failed (hil is an alias for hillab)
+      - if: always()
+        run: >-
+          hil import junit results/junit.xml --plan ci --target ${{ matrix.target }}
+          --run-key "$RUN_KEY" --known-issues ci-tests/known-issues.yaml
+
+  close:
+    needs: tests
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "$HILLAB"
+      # judges the run's gate (muted failures count neither way); exits 1 if a test failed, 3 if a
+      # job broke
+      - run: hil import junit --close --plan ci --run-key "$RUN_KEY"

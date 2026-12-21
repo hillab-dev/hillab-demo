@@ -16,6 +16,17 @@ and runs its tests on real boards, then the job passes or fails on the result.
 are recorded and the run shows it as flaky, but the gate stays green until the mute expires.
 
 The tests are pytest, in `tests/`. HIL Lab provides the board (`dut`), measurements, the
-console and the shell as fixtures; see [Writing tests](https://hillab.run/writing-tests/).
+console and the shell as fixtures; see [Writing tests](https://hillab.run/docs/writing-tests/).
 
 The plan is `hillab.yaml`; the workflow is `.github/workflows/hil.yml`.
+
+## Tests that run in CI
+
+`.github/workflows/ci-results.yml` runs host tests of the checksum component (`ci-tests/`) on
+three GitHub runners: Linux x64, Linux ARM64 and macOS. Each job imports its JUnit file into
+one run on the coordinator with `hil import junit` (`hil` is an alias for `hillab`), and the
+last job closes it. The coordinator keeps their history, flaky tests and case pages beside the
+hardware runs. `test_link_to_gateway` fails about one time in seven on purpose:
+`ci-tests/known-issues.yaml` mutes it, so its failures are recorded without failing the run,
+and re-running the workflow on the same commit shows it as flaky. See
+[Bring results from your CI](https://hillab.run/docs/import-results/).
