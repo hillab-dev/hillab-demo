@@ -23,7 +23,8 @@ The plan is `hillab.yaml`; the workflow is `.github/workflows/hil.yml`.
 ## Tests that run in CI
 
 `.github/workflows/ci-results.yml` runs host tests of the checksum component (`ci-tests/`) on
-three GitHub runners: Linux x64, Linux ARM64 and macOS. Each job imports its JUnit file into
+three GitHub runners: Linux x64, Linux ARM64 and macOS (Intel, or ARM64 when GitHub has no
+Intel runner free). Each job imports its JUnit file into
 one run on the coordinator with `hil import junit` (`hil` is an alias for `hillab`), and the
 last job closes it. The coordinator keeps their history, flaky tests and case pages beside the
 hardware runs. `test_link_to_gateway` fails about one time in seven on purpose:
