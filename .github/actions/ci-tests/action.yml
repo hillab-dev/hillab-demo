@@ -1,0 +1,28 @@
+# The steps every job of ci-results.yml runs, after its checkout: run the CI tests and import
+# their JUnit file into the workflow's run on the coordinator.
+name: ci-tests
+description: Run ci-tests/ with pytest and import the results with `hil import junit`
+inputs:
+  target:
+    description: The target the results are recorded under, such as linux-x64
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - shell: bash
+      run: pip install pytest "$HILLAB"
+    # Failing tests don't fail the job: the close job's gate decides, muted failures left out.
+    # Exit 1 is "tests failed"; anything higher (no tests collected, a usage error) fails.
+    - shell: bash
+      run: >-
+        pytest ci-tests --junitxml=results/junit.xml
+        -o junit_suite_name=checksum -o junit_logging=all
+        || test $? -eq 1
+    # hil is an alias for hillab
+    - shell: bash
+      run: >-
+        hil import junit results/junit.xml --plan ci --target "${{ inputs.target }}"
+        --run-key "$RUN_KEY" --known-issues ci-tests/known-issues.yaml

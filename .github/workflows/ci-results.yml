@@ -29,29 +29,39 @@ jobs:
         include:
           - { target: linux-x64, os: ubuntu-latest }
           - { target: linux-arm64, os: ubuntu-24.04-arm }
-          - { target: macos-x64, os: macos-15-intel }   # more spare capacity than arm64
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: ./.github/actions/ci-tests
         with:
-          python-version: "3.12"
-      - run: pip install pytest "$HILLAB"
-      # Failing tests don't fail this job: the close job's gate decides, muted failures left
-      # out. Exit 1 is "tests failed"; anything higher (no tests collected, a usage error) fails.
-      - run: >-
-          pytest ci-tests --junitxml=results/junit.xml
-          -o junit_suite_name=checksum -o junit_logging=all
-          || test $? -eq 1
-      # import whether the tests passed or failed (hil is an alias for hillab)
-      - if: always()
-        run: >-
-          hil import junit results/junit.xml --plan ci --target ${{ matrix.target }}
-          --run-key "$RUN_KEY" --known-issues ci-tests/known-issues.yaml
+          target: ${{ matrix.target }}
+
+  # macOS on whichever runner GitHub has: Intel first, which usually has spare capacity. When
+  # no Intel runner picks the job up, GitHub cancels it (after about 15 minutes) and the arm64
+  # job below runs instead.
+  macos:
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ci-tests
+        with:
+          target: macos-x64
+
+  macos-arm64:
+    needs: macos
+    if: always() && needs.macos.result == 'cancelled'
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ci-tests
+        with:
+          target: macos-arm64
 
   close:
-    needs: tests
+    needs: [tests, macos, macos-arm64]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
