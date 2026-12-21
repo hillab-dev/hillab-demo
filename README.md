@@ -26,6 +26,7 @@ The plan is `hillab.yaml`; the workflow is `.github/workflows/hil.yml`.
 three GitHub runners: Linux x64, Linux ARM64 and macOS. Each job imports its JUnit file into
 one run on the coordinator with `hil import junit` (`hil` is an alias for `hillab`), and the
 last job closes it. The coordinator keeps their history, flaky tests and case pages beside the
-hardware runs. `test_link_to_gateway` fails about one time in seven on purpose: re-run the
-workflow on the same commit and it shows up as flaky. See
+hardware runs. `test_link_to_gateway` fails about one time in seven on purpose:
+`ci-tests/known-issues.yaml` mutes it, so its failures are recorded without failing the run,
+and re-running the workflow on the same commit shows it as flaky. See
 [Bring results from your CI](https://hillab.run/docs/import-results/).

@@ -15,7 +15,7 @@ on:
 
 env:
   # `hil import junit` is newer than the release on PyPI
-  HILLAB: "hillab @ git+https://github.com/hillab-dev/hillab@e633a06a30060932c6556efc0e56fb97310971cc"
+  HILLAB: "hillab @ git+https://github.com/hillab-dev/hillab@51256452bf4fa76433fac7e189c4c5ba94d312f6"
   # one key for every job of this workflow run; a re-run gets a new run on the coordinator
   RUN_KEY: ${{ github.repository }}-${{ github.run_id }}-${{ github.run_attempt }}
   HILLAB_URL: ${{ vars.HILLAB_URL }}
@@ -43,7 +43,9 @@ jobs:
           -o junit_suite_name=checksum -o junit_logging=all
       # import whether the tests passed or failed (hil is an alias for hillab)
       - if: always()
-        run: hil import junit results/junit.xml --plan ci --target ${{ matrix.target }} --run-key "$RUN_KEY"
+        run: >-
+          hil import junit results/junit.xml --plan ci --target ${{ matrix.target }}
+          --run-key "$RUN_KEY" --known-issues ci-tests/known-issues.yaml
 
   close:
     needs: tests
@@ -55,5 +57,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install "$HILLAB"
-      # judges the run's gate; exits 1 if a test failed, 3 if a job broke
+      # judges the run's gate (muted failures count neither way); exits 1 if a test failed, 3 if a
+      # job broke
       - run: hil import junit --close --plan ci --run-key "$RUN_KEY"
+          --known-issues ci-tests/known-issues.yaml
